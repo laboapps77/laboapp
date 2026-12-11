@@ -1,145 +1,123 @@
 /**
- * Genera les icones PNG de la PWA sense dependències externes.
+ * Genera les icones de Labo App a partir de `assets/icon-source.png`.
  * Ús: npm run icons
+ *
+ * La imatge original té fons transparent; es compon sobre blanc perquè el
+ * logo (negre, blanc i vermell) es vegi bé a la PWA, als instal·ladors i a
+ * les pantalles d'inici.
  */
-import { deflateSync } from 'node:zlib';
+import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const publicDir = resolve(here, '..', 'public');
+const root = resolve(here, '..');
+const source = resolve(root, 'assets', 'icon-source.png');
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n += 1) {
-    let c = n;
-    for (let k = 0; k < 8; k += 1) {
-      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
+const BACKGROUND = { r: 255, g: 255, b: 255, alpha: 1 };
 
-function crc32(buffer) {
-  let crc = 0xffffffff;
-  for (let i = 0; i < buffer.length; i += 1) {
-    crc = CRC_TABLE[(crc ^ buffer[i]) & 0xff] ^ (crc >>> 8);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
+// Retalla el marge transparent del voltant per aprofitar millor cada mida.
+const trimmed = await sharp(source)
+  .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 12 })
+  .png()
+  .toBuffer();
+
+async function renderIcon(size, padding) {
+  const inner = Math.max(1, Math.round(size * (1 - padding * 2)));
+  const logo = await sharp(trimmed)
+    .resize(inner, inner, { fit: 'inside', kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: BACKGROUND },
+  })
+    .composite([{ input: logo, gravity: 'center' }])
+    .png()
+    .toBuffer();
 }
 
-function pngChunk(type, data) {
-  const typeBuffer = Buffer.from(type, 'ascii');
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length, 0);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])), 0);
-  return Buffer.concat([length, typeBuffer, data, crc]);
+async function writeIcon(relativePath, size, padding) {
+  const target = resolve(root, relativePath);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, await renderIcon(size, padding));
+  console.log(`✓ ${relativePath} (${size}×${size})`);
 }
 
-function encodePng(width, height, pixels) {
-  const stride = width * 4;
-  const raw = Buffer.alloc((stride + 1) * height);
+/** Empaqueta PNG en un fitxer .ico (format suportat per Windows Vista+). */
+function encodeIco(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
 
-  for (let y = 0; y < height; y += 1) {
-    raw[y * (stride + 1)] = 0;
-    pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-  }
+  const entries = [];
+  let offset = 6 + images.length * 16;
 
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8; // bits per channel
-  header[9] = 6; // RGBA
-  header[10] = 0;
-  header[11] = 0;
-  header[12] = 0;
-
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-const clamp01 = (value) => Math.min(1, Math.max(0, value));
-
-function blend(pixels, index, color, alpha) {
-  const a = clamp01(alpha);
-  pixels[index] = Math.round(pixels[index] * (1 - a) + color[0] * a);
-  pixels[index + 1] = Math.round(pixels[index + 1] * (1 - a) + color[1] * a);
-  pixels[index + 2] = Math.round(pixels[index + 2] * (1 - a) + color[2] * a);
-  pixels[index + 3] = 255;
-}
-
-function distanceToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lengthSquared = dx * dx + dy * dy;
-  const t =
-    lengthSquared === 0 ? 0 : clamp01(((px - x1) * dx + (py - y1) * dy) / lengthSquared);
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
-function renderIcon(size, padding = 0) {
-  const pixels = Buffer.alloc(size * size * 4);
-  const centerX = size / 2;
-  const centerY = size / 2;
-  const scale = 1 - padding * 2;
-  const radius = size * 0.34 * scale;
-  const ringWidth = size * 0.05 * scale;
-  const needleWidth = size * 0.03 * scale;
-  const needleLength = radius * 0.84;
-  const needleAngle = -Math.PI / 3;
-  const tipX = centerX + Math.cos(needleAngle) * needleLength;
-  const tipY = centerY + Math.sin(needleAngle) * needleLength;
-  const centerRadius = size * 0.037 * scale;
-
-  const accent = [34, 211, 238];
-  const white = [230, 237, 245];
-
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const px = x + 0.5;
-      const py = y + 0.5;
-      const index = (y * size + x) * 4;
-
-      pixels[index] = 11;
-      pixels[index + 1] = 15;
-      pixels[index + 2] = 20;
-      pixels[index + 3] = 255;
-
-      const distanceFromCenter = Math.hypot(px - centerX, py - centerY);
-
-      const ringCoverage = clamp01(ringWidth / 2 + 0.5 - Math.abs(distanceFromCenter - radius));
-      if (ringCoverage > 0) blend(pixels, index, accent, ringCoverage);
-
-      const needleCoverage = clamp01(
-        needleWidth / 2 + 0.5 - distanceToSegment(px, py, centerX, centerY, tipX, tipY),
-      );
-      if (needleCoverage > 0) blend(pixels, index, white, needleCoverage);
-
-      const dotCoverage = clamp01(centerRadius + 0.5 - distanceFromCenter);
-      if (dotCoverage > 0) blend(pixels, index, accent, dotCoverage);
-    }
+  for (const { size, png } of images) {
+    const entry = Buffer.alloc(16);
+    entry[0] = size >= 256 ? 0 : size;
+    entry[1] = size >= 256 ? 0 : size;
+    entry[2] = 0;
+    entry[3] = 0;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    entries.push(entry);
+    offset += png.length;
   }
 
-  return pixels;
+  return Buffer.concat([header, ...entries, ...images.map((image) => image.png)]);
 }
 
-const outputs = [
-  ['icons/icon-192.png', 192, 0],
-  ['icons/icon-512.png', 512, 0],
-  ['icons/maskable-512.png', 512, 0.1],
-  ['apple-touch-icon.png', 180, 0],
+// PWA i pantalles d'inici.
+const publicIcons = [
+  ['public/icons/icon-192.png', 192, 0.08],
+  ['public/icons/icon-512.png', 512, 0.08],
+  ['public/icons/maskable-512.png', 512, 0.17],
+  ['public/apple-touch-icon.png', 180, 0.08],
 ];
 
-for (const [relativePath, size, padding] of outputs) {
-  const target = resolve(publicDir, relativePath);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, encodePng(size, size, renderIcon(size, padding)));
-  console.log(`✓ ${relativePath} (${size}×${size})`);
+for (const [relativePath, size, padding] of publicIcons) {
+  await writeIcon(relativePath, size, padding);
+}
+
+// Favicon per al navegador.
+const faviconSizes = [16, 24, 32, 48, 64, 128, 256];
+const faviconImages = [];
+for (const size of faviconSizes) {
+  faviconImages.push({ size, png: await renderIcon(size, 0.06) });
+}
+writeFileSync(resolve(root, 'public/favicon.ico'), encodeIco(faviconImages));
+console.log(`✓ public/favicon.ico (${faviconSizes.join(', ')} px)`);
+
+// Icona de l'instal·lador de Windows.
+const windowsSizes = [16, 24, 32, 48, 64, 128, 256];
+const windowsImages = [];
+for (const size of windowsSizes) {
+  windowsImages.push({ size, png: await renderIcon(size, 0.06) });
+}
+writeFileSync(
+  resolve(root, 'installers/windows/laboapp.ico'),
+  encodeIco(windowsImages),
+);
+console.log(`✓ installers/windows/laboapp.ico (${windowsSizes.join(', ')} px)`);
+
+// Icones de l'APK d'Android.
+const androidIcons = [
+  ['mipmap-mdpi', 48],
+  ['mipmap-hdpi', 72],
+  ['mipmap-xhdpi', 96],
+  ['mipmap-xxhdpi', 144],
+  ['mipmap-xxxhdpi', 192],
+];
+
+for (const [folder, size] of androidIcons) {
+  await writeIcon(
+    `installers/android/app/src/main/res/${folder}/ic_launcher.png`,
+    size,
+    0.1,
+  );
 }

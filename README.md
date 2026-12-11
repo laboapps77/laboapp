@@ -60,7 +60,7 @@ Obre `http://localhost:5173`.
 npm test        # proves de detecció de to i de notes
 npm run build   # build de producció + service worker
 npm run preview # serveix el build
-npm run icons   # regenera les icones PNG
+npm run icons   # regenera les icones des de assets/icon-source.png
 ```
 
 ## Instal·lació
@@ -184,8 +184,10 @@ src/
   styles.css
 public/
   metronom/index.html  còpia publicada del metrònom
+assets/
+  icon-source.png       imatge original de les icones
 scripts/
-  generate-icons.mjs
+  generate-icons.mjs    genera PWA, favicon, Windows i Android
   sync-metronom.mjs     copia el metrònom a public/
 installers/
   windows/          NSIS (.exe)
