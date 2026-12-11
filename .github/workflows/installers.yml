@@ -39,12 +39,12 @@ jobs:
         working-directory: installers/windows
         run: |
           New-Item -ItemType Directory -Force -Path ../../dist-installers | Out-Null
-          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP_VERSION=${{ steps.package.outputs.version }}" afinador.nsi
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP_VERSION=${{ steps.package.outputs.version }}" laboapp.nsi
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist-installers/Afinador-Setup.exe
+          path: dist-installers/LaboApp-Setup.exe
           if-no-files-found: error
 
   macos:
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: dist-installers/Afinador-macOS.dmg
+          path: dist-installers/LaboApp-macOS.dmg
           if-no-files-found: error
 
   android:
@@ -104,12 +104,12 @@ jobs:
       - name: Prepara l'APK
         run: |
           mkdir -p dist-installers
-          cp installers/android/app/build/outputs/apk/release/app-release.apk dist-installers/Afinador-Android.apk
+          cp installers/android/app/build/outputs/apk/release/app-release.apk dist-installers/LaboApp-Android.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: dist-installers/Afinador-Android.apk
+          path: dist-installers/LaboApp-Android.apk
           if-no-files-found: error
 
   ios:
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ios
-          path: dist-installers/Afinador-iOS.mobileconfig
+          path: dist-installers/LaboApp-iOS.mobileconfig
           if-no-files-found: error
 
   release:
@@ -149,14 +149,14 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           body: |
-            Instal·ladors de l'Afinador cromàtic per a totes les plataformes.
+            Instal·ladors de Labo App per a totes les plataformes.
 
             | Plataforma | Fitxer |
             | --- | --- |
-            | Windows | `Afinador-Setup.exe` |
-            | macOS | `Afinador-macOS.dmg` |
-            | Android | `Afinador-Android.apk` |
-            | iOS / iPadOS | `Afinador-iOS.mobileconfig` |
+            | Windows | `LaboApp-Setup.exe` |
+            | macOS | `LaboApp-macOS.dmg` |
+            | Android | `LaboApp-Android.apk` |
+            | iOS / iPadOS | `LaboApp-iOS.mobileconfig` |
 
             Totes les versions obren la mateixa aplicació web publicada, així que
             s'actualitzen soles. No cal tornar a instal·lar-les quan surt una
@@ -171,7 +171,7 @@ jobs:
 
             Més detalls al README del repositori.
           files: |
-            dist-installers/Afinador-Setup.exe
-            dist-installers/Afinador-macOS.dmg
-            dist-installers/Afinador-Android.apk
-            dist-installers/Afinador-iOS.mobileconfig
+            dist-installers/LaboApp-Setup.exe
+            dist-installers/LaboApp-macOS.dmg
+            dist-installers/LaboApp-Android.apk
+            dist-installers/LaboApp-iOS.mobileconfig

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'io.github.danicano77.afinador'
+    namespace 'io.github.laboapps77.laboapp'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'io.github.danicano77.afinador'
+        applicationId 'io.github.laboapps77.laboapp'
         minSdk 24
         targetSdk 34
         versionCode 1

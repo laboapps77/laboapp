@@ -1,6 +1,6 @@
-# Afinador cromàtic
+# Labo App
 
-Afinador cromàtic instal·lable, amb micròfon i funcionament offline.
+Labo App: afinador cromàtic instal·lable, amb micròfon i funcionament offline.
 
 - **Una sola base de codi** per a mòbil, tauleta i escriptori.
 - **Metrònom inclòs**: l'icona de la barra superior obre el metrònom, que torna
@@ -45,7 +45,7 @@ Pages i dins dels instal·ladors, perquè tots obren la versió publicada.
 ## Desenvolupament
 
 ```bash
-cd tuner
+cd LaboApp
 npm install
 npm run dev
 ```
@@ -68,15 +68,15 @@ npm run icons   # regenera les icones PNG
 ### Instal·ladors
 
 Cada push a `main` compila quatre paquets i els publica a la release
-[`latest`](https://github.com/danicano77/tuner/releases/latest). Els enllaços
+[`latest`](https://github.com/laboapps77/laboapp/releases/latest). Els enllaços
 `/releases/latest/download/<fitxer>` sempre apunten a l'última versió.
 
 | Plataforma | Fitxer | Què fa |
 | --- | --- | --- |
-| Windows | `Afinador-Setup.exe` | Instal·la dreceres a l'escriptori i al menú Inici; obre l'app amb Edge/Chrome en mode aplicació. Es desinstal·la des de Configuració → Aplicacions. |
-| macOS | `Afinador-macOS.dmg` | `Afinador.app` que obre la PWA amb Chrome/Edge/Brave; s'arrossega a Aplicacions. |
-| Android | `Afinador-Android.apk` | Embolcall WebView signat amb clau de prova; carrega la PWA i demana permís de micròfon. |
-| iOS / iPadOS | `Afinador-iOS.mobileconfig` | Perfil amb un Web Clip: icona a la pantalla d'inici i pantalla completa. |
+| Windows | `LaboApp-Setup.exe` | Instal·la dreceres a l'escriptori i al menú Inici; obre l'app amb Edge/Chrome en mode aplicació. Es desinstal·la des de Configuració → Aplicacions. |
+| macOS | `LaboApp-macOS.dmg` | `LaboApp.app` que obre la PWA amb Chrome/Edge/Brave; s'arrossega a Aplicacions. |
+| Android | `LaboApp-Android.apk` | Embolcall WebView signat amb clau de prova; carrega la PWA i demana permís de micròfon. |
+| iOS / iPadOS | `LaboApp-iOS.mobileconfig` | Perfil amb un Web Clip: icona a la pantalla d'inici i pantalla completa. |
 
 Com que tots els paquets obren la versió publicada, **no cal reinstal·lar** quan
 canvia l'app.
@@ -86,7 +86,7 @@ Avisos i detalls:
 - **Windows**: si SmartScreen avisa, tria *Més informació* → *Executa de totes
   maneres*. L'instal·lador no està signat amb un certificat comercial.
 - **macOS**: la primera vegada, clic dret sobre l'app → *Obrir*. Si diu que està
-  malmesa, executa `xattr -dr com.apple.quarantine /Applications/Afinador.app`.
+  malmesa, executa `xattr -dr com.apple.quarantine /Applications/LaboApp.app`.
 - **Android**: cal permetre la instal·lació d'orígens desconeguts. L'APK no és
   apte per a Google Play (signatura de prova). És un embolcall WebView perquè una
   TWA no pot verificar Digital Asset Links a l'arrel de `github.io`.
@@ -113,7 +113,7 @@ publica a la release `latest`. També es poden compilar a mà:
 ```bash
 # Windows (amb NSIS instal·lat)
 cd installers/windows
-makensis /DAPP_VERSION=0.1.0 afinador.nsi
+makensis /DAPP_VERSION=0.1.0 laboapp.nsi
 
 # macOS
 installers/macos/build.sh

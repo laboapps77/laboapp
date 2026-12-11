@@ -339,8 +339,8 @@
             id="tuner-link"
             class="icon-link"
             href="../tuner/dist/index.html"
-            title="Obre l'afinador"
-            aria-label="Obre l'afinador"
+            title="Obre Labo App"
+            aria-label="Obre Labo App"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path
@@ -431,8 +431,8 @@
         const state = document.getElementById('state');
         const tunerLink = document.getElementById('tuner-link');
 
-        // Quan s'obre des de l'afinador, la seva arrel és el directori pare;
-        // en obrir el fitxer sol, apuntem al build local de l'afinador.
+        // Quan s'obre des de Labo App, la seva arrel és el directori pare;
+        // en obrir el fitxer sol, apuntem al build local de Labo App.
         if (new URLSearchParams(location.search).get('from') === 'tuner') {
           tunerLink.href = '../';
         }

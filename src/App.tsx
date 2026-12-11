@@ -175,7 +175,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          <span>Afinador</span>
+          <span>Labo App</span>
         </div>
         <div className="topbar-actions">
           <a

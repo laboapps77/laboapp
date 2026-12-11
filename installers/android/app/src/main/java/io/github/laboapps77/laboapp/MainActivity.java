@@ -1,4 +1,4 @@
-package io.github.danicano77.afinador;
+package io.github.laboapps77.laboapp;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -20,7 +20,7 @@ import android.webkit.WebViewClient;
  * worker del lloc.
  */
 public class MainActivity extends Activity {
-    private static final String APP_URL = "https://danicano77.github.io/tuner/";
+    private static final String APP_URL = "https://laboapps77.github.io/laboapp/";
     private static final int MIC_REQUEST = 1;
 
     private WebView webView;
@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
-                // El micròfon és l'únic recurs que demana l'afinador.
+                // El micròfon és l'únic recurs que demana Labo App.
                 runOnUiThread(() -> request.grant(request.getResources()));
             }
         });

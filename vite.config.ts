@@ -18,9 +18,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Afinador Cromàtic',
-        short_name: 'Afinador',
-        description: 'Afinador cromàtic amb micròfon. Funciona offline.',
+        name: 'Labo App',
+        short_name: 'Labo App',
+        description: 'Labo App: afinador cromàtic amb micròfon. Funciona offline.',
         lang: 'ca',
         theme_color: '#0b0f14',
         background_color: '#0b0f14',

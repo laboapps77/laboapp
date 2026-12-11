@@ -1,5 +1,5 @@
 // Genera un perfil de configuració de iOS amb un "Web Clip": un accés directe
-// a l'afinador a la pantalla d'inici, amb icona i pantalla completa.
+// a Labo App a la pantalla d'inici, amb icona i pantalla completa.
 //
 //   node installers/ios/build.mjs
 //
@@ -14,9 +14,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const outDir = join(root, 'dist-installers');
-const outFile = join(outDir, 'Afinador-iOS.mobileconfig');
+const outFile = join(outDir, 'LaboApp-iOS.mobileconfig');
 
-const APP_URL = 'https://danicano77.github.io/tuner/';
+const APP_URL = 'https://laboapps77.github.io/laboapp/';
 const icon = readFileSync(join(root, 'public', 'apple-touch-icon.png')).toString(
   'base64',
 );
@@ -42,13 +42,13 @@ ${wrappedIcon}
       <key>IsRemovable</key>
       <true/>
       <key>Label</key>
-      <string>Afinador</string>
+      <string>Labo App</string>
       <key>PayloadDescription</key>
-      <string>Afegeix l'Afinador a la pantalla d'inici.</string>
+      <string>Afegeix Labo App a la pantalla d'inici.</string>
       <key>PayloadDisplayName</key>
-      <string>Afinador</string>
+      <string>Labo App</string>
       <key>PayloadIdentifier</key>
-      <string>io.github.danicano77.afinador.webclip</string>
+      <string>io.github.laboapps77.laboapp.webclip</string>
       <key>PayloadType</key>
       <string>com.apple.webClip.managed</string>
       <key>PayloadUUID</key>
@@ -62,13 +62,13 @@ ${wrappedIcon}
     </dict>
   </array>
   <key>PayloadDescription</key>
-  <string>Accés directe a l'Afinador cromàtic.</string>
+  <string>Accés directe a Labo App.</string>
   <key>PayloadDisplayName</key>
-  <string>Afinador</string>
+  <string>Labo App</string>
   <key>PayloadIdentifier</key>
-  <string>io.github.danicano77.afinador.profile</string>
+  <string>io.github.laboapps77.laboapp.profile</string>
   <key>PayloadOrganization</key>
-  <string>danicano77</string>
+  <string>laboapps77</string>
   <key>PayloadRemovalDisallowed</key>
   <false/>
   <key>PayloadType</key>

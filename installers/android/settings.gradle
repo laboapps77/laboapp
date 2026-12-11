@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'Afinador'
+rootProject.name = 'LaboApp'
 include ':app'

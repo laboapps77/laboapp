@@ -443,6 +443,8 @@ button {
   gap: 4px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  /* Desafinat: la nota es mostra en vermell. */
+  color: var(--bad);
   transition:
     color 0.18s ease,
     text-shadow 0.18s ease;
@@ -452,12 +454,13 @@ button {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--good);
-  opacity: 0;
+  /* Hereta el color de la nota: vermell desafinat, blanc afinat. */
+  background: currentColor;
+  opacity: 1;
   flex: none;
   align-self: center;
   margin: 0 10px;
-  box-shadow: 0 0 0 rgba(52, 211, 153, 0);
+  box-shadow: 0 0 0 transparent;
   transition: opacity 0.2s ease;
 }
 
@@ -470,12 +473,12 @@ button {
   100% {
     transform: scale(0.72);
     opacity: 0.35;
-    box-shadow: 0 0 0 rgba(52, 211, 153, 0);
+    box-shadow: 0 0 0 transparent;
   }
   50% {
     transform: scale(1);
     opacity: 1;
-    box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+    box-shadow: 0 0 14px currentColor;
   }
 }
 
@@ -498,13 +501,14 @@ button {
   font-weight: 500;
 }
 
+/* Afinat: la nota (i els punts) es mostren en blanc. */
 .note.in-tune {
-  color: var(--good);
-  text-shadow: 0 0 32px rgba(52, 211, 153, 0.25);
+  color: var(--text);
+  text-shadow: 0 0 32px rgba(230, 237, 245, 0.25);
 }
 
 .note.in-tune .note-octave {
-  color: var(--good);
+  color: var(--text);
   opacity: 0.8;
 }
 

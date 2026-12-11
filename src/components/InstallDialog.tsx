@@ -2,32 +2,32 @@ import { useEffect, useMemo, useRef } from 'react';
 
 type Platform = 'android' | 'ios' | 'windows' | 'macos' | 'other';
 
-const RELEASES_URL = 'https://github.com/danicano77/tuner/releases/latest';
+const RELEASES_URL = 'https://github.com/laboapps77/laboapp/releases/latest';
 const DOWNLOADS_URL = `${RELEASES_URL}/download`;
 
 const INSTALLERS = [
   {
     platform: 'windows',
     os: 'Windows',
-    file: 'Afinador-Setup.exe',
+    file: 'LaboApp-Setup.exe',
     detail: 'Dreceres al menú Inici i a l’escriptori',
   },
   {
     platform: 'macos',
     os: 'macOS',
-    file: 'Afinador-macOS.dmg',
+    file: 'LaboApp-macOS.dmg',
     detail: 'App per arrossegar a Aplicacions',
   },
   {
     platform: 'android',
     os: 'Android',
-    file: 'Afinador-Android.apk',
+    file: 'LaboApp-Android.apk',
     detail: 'APK per instal·lar al mòbil o la tauleta',
   },
   {
     platform: 'ios',
     os: 'iOS / iPadOS',
-    file: 'Afinador-iOS.mobileconfig',
+    file: 'LaboApp-iOS.mobileconfig',
     detail: 'Perfil amb icona a la pantalla d’inici',
   },
 ] as const;
@@ -63,7 +63,7 @@ function getPlatformHelp(platform: Platform): PlatformHelp {
           'Toca Comparteix (el quadrat amb la fletxa) i tria «Afegeix a la pantalla d’inici».',
           'O baixa el perfil i instal·la’l des de Ajustos → General → VPN i gestió de dispositius → Perfil baixat.',
         ],
-        note: 'El perfil no està signat amb un certificat d’Apple: iOS en mostra un avís, però només crea la icona de l’afinador.',
+        note: 'El perfil no està signat amb un certificat d’Apple: iOS en mostra un avís, però només crea la icona de Labo App.',
       };
     case 'android':
       return {
@@ -79,7 +79,7 @@ function getPlatformHelp(platform: Platform): PlatformHelp {
       return {
         title: 'Windows',
         steps: [
-          'Baixa Afinador-Setup.exe i executa’l.',
+          'Baixa LaboApp-Setup.exe i executa’l.',
           'Crea una drecera a l’escriptori i una al menú Inici.',
           'Si SmartScreen avisa, tria «Més informació» → «Executa de totes maneres».',
         ],
@@ -89,11 +89,11 @@ function getPlatformHelp(platform: Platform): PlatformHelp {
       return {
         title: 'Mac',
         steps: [
-          'Baixa Afinador-macOS.dmg i obre’l.',
-          'Arrossega Afinador a la carpeta Aplicacions.',
-          'Al primer inici, fes clic dret sobre Afinador → «Obrir».',
+          'Baixa LaboApp-macOS.dmg i obre’l.',
+          'Arrossega LaboApp a la carpeta Aplicacions.',
+          'Al primer inici, fes clic dret sobre LaboApp → «Obrir».',
         ],
-        note: 'Si macOS diu que l’app està malmesa, executa al Terminal: xattr -dr com.apple.quarantine /Applications/Afinador.app',
+        note: 'Si macOS diu que l’app està malmesa, executa al Terminal: xattr -dr com.apple.quarantine /Applications/LaboApp.app',
       };
     default:
       return {
@@ -144,7 +144,7 @@ export function InstallDialog({ onClose, onNativeInstall }: InstallDialogProps) 
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="install-title" className="install-title">
-          Instal·la l’Afinador
+          Instal·la Labo App
         </h2>
         <p className="install-lead">
           Tria la teva plataforma. Les apps obren la versió publicada, així que

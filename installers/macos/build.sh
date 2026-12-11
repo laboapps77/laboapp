@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construeix Afinador.app i Afinador-macOS.dmg.
+# Construeix LaboApp.app i LaboApp-macOS.dmg.
 # Cal executar-lo en macOS (fa servir sips, iconutil, codesign i hdiutil).
 #
 #   installers/macos/build.sh
@@ -11,13 +11,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-APP_URL="${APP_URL:-https://danicano77.github.io/tuner/}"
+APP_URL="${APP_URL:-https://laboapps77.github.io/laboapp/}"
 VERSION="${VERSION:-0.1.0}"
 
 BUILD="$ROOT/dist-installers/macos"
 STAGE="$ROOT/dist-installers/macos-stage"
-DMG="$ROOT/dist-installers/Afinador-macOS.dmg"
-APP="$BUILD/Afinador.app"
+DMG="$ROOT/dist-installers/LaboApp-macOS.dmg"
+APP="$BUILD/LaboApp.app"
 ICONSET="$BUILD/AppIcon.iconset"
 SRC_ICON="$ROOT/public/icons/icon-512.png"
 
@@ -33,17 +33,17 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key>
   <string>ca</string>
   <key>CFBundleDisplayName</key>
-  <string>Afinador</string>
+  <string>Labo App</string>
   <key>CFBundleExecutable</key>
-  <string>Afinador</string>
+  <string>LaboApp</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.danicano77.afinador</string>
+  <string>io.github.laboapps77.laboapp</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Afinador</string>
+  <string>LaboApp</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -63,10 +63,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 # --- Llançador --------------------------------------------------------------
-cat > "$APP/Contents/MacOS/Afinador" <<'LAUNCHER'
+cat > "$APP/Contents/MacOS/LaboApp" <<'LAUNCHER'
 #!/bin/bash
-# Obre l'Afinador en una finestra d'aplicació, sense barra d'adreces.
-URL="https://danicano77.github.io/tuner/"
+# Obre Labo App en una finestra d'aplicació, sense barra d'adreces.
+URL="https://laboapps77.github.io/laboapp/"
 
 CANDIDATES=(
   "/Applications/Google Chrome.app"
@@ -91,7 +91,7 @@ done
 # Sense navegador compatible: obre'l al navegador predeterminat.
 open "$URL"
 LAUNCHER
-chmod +x "$APP/Contents/MacOS/Afinador"
+chmod +x "$APP/Contents/MacOS/LaboApp"
 
 # --- Icona ------------------------------------------------------------------
 for size in 16 32 128 256 512; do
@@ -115,25 +115,25 @@ mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/Llegeix-me.txt" <<'TXT'
-Afinador cromàtic per a macOS
-=============================
+Labo App per a macOS
+====================
 
-1. Arrossega "Afinador" a la carpeta Aplicacions.
-2. La primera vegada, fes clic dret (o Control + clic) sobre Afinador i tria
+1. Arrossega "LaboApp" a la carpeta Aplicacions.
+2. La primera vegada, fes clic dret (o Control + clic) sobre LaboApp i tria
    "Obrir". Cal fer-ho perquè l'app no està signada amb un certificat d'Apple.
 
 Si macOS diu que l'app està malmesa o no es pot obrir, obre Terminal i executa:
 
-   xattr -dr com.apple.quarantine /Applications/Afinador.app
+   xattr -dr com.apple.quarantine /Applications/LaboApp.app
 
-L'app obre l'afinador en una finestra pròpia amb Chrome, Edge, Brave o
+L'app obre Labo App en una finestra pròpia amb Chrome, Edge, Brave o
 Chromium. Si no en troba cap, l'obre amb el navegador predeterminat.
 
-Adreça: https://danicano77.github.io/tuner/
+Adreça: https://laboapps77.github.io/laboapp/
 L'aplicació s'actualitza sola des del web; no cal reinstal·lar-la.
 TXT
 
-hdiutil create -volname "Afinador" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "Labo App" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$STAGE"
 
 echo "Generat: $DMG"
