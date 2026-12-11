@@ -1,0 +1,70 @@
+name: Instal·lador de macOS
+
+# El DMG necessita un runner de macOS. Com que el pool de GitHub sovint va
+# saturat (i cancel·la el job al cap de 15 minuts sense assignar màquina),
+# aquest workflow va separat: reintenta sol cada 6 hores i afegeix el DMG a la
+# release `latest` quan ho aconsegueix, sense bloquejar la resta d'instal·ladors.
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS (.dmg)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compila l'app i el DMG
+        run: |
+          sed -i '' 's/\r$//' installers/macos/build.sh
+          chmod +x installers/macos/build.sh
+          VERSION="$(node -p "require('./package.json').version")"
+          export VERSION
+          installers/macos/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist-installers/LaboApp-macOS.dmg
+          if-no-files-found: error
+
+      - name: Publica el DMG a la release latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Instal·ladors (última versió)
+          make_latest: true
+          fail_on_unmatched_files: true
+          body: |
+            Instal·ladors de Labo App per a totes les plataformes.
+
+            | Plataforma | Fitxer |
+            | --- | --- |
+            | Windows | `LaboApp-Setup.exe` |
+            | macOS | `LaboApp-macOS.dmg` |
+            | Android | `LaboApp-Android.apk` |
+            | iOS / iPadOS | `LaboApp-iOS.mobileconfig` |
+
+            Totes les versions obren la mateixa aplicació web publicada, així que
+            s'actualitzen soles. No cal tornar a instal·lar-les quan surt una
+            versió nova.
+
+            **Avisos de signatura**
+
+            - Windows pot mostrar SmartScreen: *Més informació → Executa de totes maneres*.
+            - macOS pot demanar clic dret → *Obrir* la primera vegada.
+            - L'APK d'Android està signat amb una clau de prova (instal·lació manual).
+            - El perfil d'iOS no està signat per Apple; iOS en mostra un avís.
+
+            Més detalls al README del repositori.
+          files: dist-installers/LaboApp-macOS.dmg

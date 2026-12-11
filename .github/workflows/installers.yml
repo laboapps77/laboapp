@@ -47,26 +47,6 @@ jobs:
           path: dist-installers/LaboApp-Setup.exe
           if-no-files-found: error
 
-  macos:
-    name: macOS (.dmg)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Compila l'app i el DMG
-        run: |
-          sed -i '' 's/\r$//' installers/macos/build.sh
-          chmod +x installers/macos/build.sh
-          VERSION="$(node -p "require('./package.json').version")"
-          export VERSION
-          installers/macos/build.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: dist-installers/LaboApp-macOS.dmg
-          if-no-files-found: error
-
   android:
     name: Android (.apk)
     runs-on: ubuntu-latest
