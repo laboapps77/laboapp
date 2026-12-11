@@ -133,7 +133,10 @@ jobs:
 
   release:
     name: Publica la versió latest
-    needs: [windows, macos, android, ios]
+    # macOS queda fora de `needs` perquè, si GitHub no assigna runner de macOS,
+    # la resta d'instal·ladors es publiquen igualment. Quan el DMG existeixi
+    # (per reintent o per una execució posterior), s'afegirà a la release.
+    needs: [windows, android, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -147,7 +150,7 @@ jobs:
           tag_name: latest
           name: Instal·ladors (última versió)
           make_latest: true
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: false
           body: |
             Instal·ladors de Labo App per a totes les plataformes.
 
@@ -161,6 +164,10 @@ jobs:
             Totes les versions obren la mateixa aplicació web publicada, així que
             s'actualitzen soles. No cal tornar a instal·lar-les quan surt una
             versió nova.
+
+            Si el DMG de macOS encara no apareix, és que GitHub no ha pogut
+            assignar un runner de macOS en aquell moment; es publicarà
+            automàticament en reintentar-ho.
 
             **Avisos de signatura**
 
