@@ -47,6 +47,32 @@ jobs:
           path: dist-installers/LaboApp-Setup.exe
           if-no-files-found: error
 
+  macos-zip:
+    name: macOS (.zip)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instal·la dependències
+        run: npm ci
+
+      - name: Empaqueta LaboApp.app
+        run: |
+          node installers/macos/package.mjs
+          cd dist-installers/macos-stage
+          zip -qry ../LaboApp-macOS.zip LaboApp.app Llegeix-me.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-zip
+          path: dist-installers/LaboApp-macOS.zip
+          if-no-files-found: error
+
   android:
     name: Android (.apk)
     runs-on: ubuntu-latest
@@ -116,7 +142,7 @@ jobs:
     # macOS queda fora de `needs` perquè, si GitHub no assigna runner de macOS,
     # la resta d'instal·ladors es publiquen igualment. Quan el DMG existeixi
     # (per reintent o per una execució posterior), s'afegirà a la release.
-    needs: [windows, android, ios]
+    needs: [windows, android, ios, macos-zip]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -137,7 +163,7 @@ jobs:
             | Plataforma | Fitxer |
             | --- | --- |
             | Windows | `LaboApp-Setup.exe` |
-            | macOS | `LaboApp-macOS.dmg` |
+            | macOS | `LaboApp-macOS.zip` |
             | Android | `LaboApp-Android.apk` |
             | iOS / iPadOS | `LaboApp-iOS.mobileconfig` |
 
@@ -145,9 +171,9 @@ jobs:
             s'actualitzen soles. No cal tornar a instal·lar-les quan surt una
             versió nova.
 
-            Si el DMG de macOS encara no apareix, és que GitHub no ha pogut
-            assignar un runner de macOS en aquell moment; es publicarà
-            automàticament en reintentar-ho.
+            Per a macOS, descomprimeix el `.zip` i arrossega `LaboApp` a la
+            carpeta Aplicacions. Quan GitHub tingui disponible un runner de
+            macOS, també s'afegirà el `LaboApp-macOS.dmg`.
 
             **Avisos de signatura**
 
@@ -159,6 +185,7 @@ jobs:
             Més detalls al README del repositori.
           files: |
             dist-installers/LaboApp-Setup.exe
+            dist-installers/LaboApp-macOS.zip
             dist-installers/LaboApp-macOS.dmg
             dist-installers/LaboApp-Android.apk
             dist-installers/LaboApp-iOS.mobileconfig

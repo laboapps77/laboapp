@@ -74,7 +74,7 @@ Cada push a `main` compila quatre paquets i els publica a la release
 | Plataforma | Fitxer | Què fa |
 | --- | --- | --- |
 | Windows | `LaboApp-Setup.exe` | Instal·la dreceres a l'escriptori i al menú Inici; obre l'app amb Edge/Chrome en mode aplicació. Es desinstal·la des de Configuració → Aplicacions. |
-| macOS | `LaboApp-macOS.dmg` | `LaboApp.app` que obre la PWA amb Chrome/Edge/Brave; s'arrossega a Aplicacions. |
+| macOS | `LaboApp-macOS.zip` | `LaboApp.app` que obre la PWA amb Chrome/Edge/Brave; es descomprimeix i s'arrossega a Aplicacions. També es publica `LaboApp-macOS.dmg` quan GitHub té runner de macOS disponible. |
 | Android | `LaboApp-Android.apk` | Embolcall WebView signat amb clau de prova; carrega la PWA i demana permís de micròfon. |
 | iOS / iPadOS | `LaboApp-iOS.mobileconfig` | Perfil amb un Web Clip: icona a la pantalla d'inici i pantalla completa. |
 
@@ -85,8 +85,9 @@ Avisos i detalls:
 
 - **Windows**: si SmartScreen avisa, tria *Més informació* → *Executa de totes
   maneres*. L'instal·lador no està signat amb un certificat comercial.
-- **macOS**: la primera vegada, clic dret sobre l'app → *Obrir*. Si diu que està
-  malmesa, executa `xattr -dr com.apple.quarantine /Applications/LaboApp.app`.
+- **macOS**: descomprimeix el `.zip`, arrossega `LaboApp` a Aplicacions i, la
+  primera vegada, fes clic dret sobre l'app → *Obrir*. Si diu que està malmesa,
+  executa `xattr -dr com.apple.quarantine /Applications/LaboApp.app`.
 - **Android**: cal permetre la instal·lació d'orígens desconeguts. L'APK no és
   apte per a Google Play (signatura de prova). És un embolcall WebView perquè una
   TWA no pot verificar Digital Asset Links a l'arrel de `github.io`.
@@ -107,16 +108,22 @@ als fitxers de la release.
 
 ### Compilar els instal·ladors
 
-El workflow `.github/workflows/installers.yml` genera els quatre fitxers i els
-publica a la release `latest`. També es poden compilar a mà:
+El workflow `.github/workflows/installers.yml` genera els instal·ladors de
+Windows, macOS (`.zip`), Android i iOS, i els publica a la release `latest`.
+El `.dmg` de macOS el genera `.github/workflows/macos.yml` quan GitHub té un
+runner de macOS disponible. També es poden compilar a mà:
 
 ```bash
 # Windows (amb NSIS instal·lat)
 cd installers/windows
 makensis /DAPP_VERSION=0.1.0 laboapp.nsi
 
-# macOS
+# macOS (DMG, només en macOS)
 installers/macos/build.sh
+
+# macOS (ZIP amb LaboApp.app, funciona a qualsevol sistema)
+node installers/macos/package.mjs
+cd dist-installers/macos-stage && zip -qry ../LaboApp-macOS.zip LaboApp.app Llegeix-me.txt
 
 # Android (JDK 17 + SDK 34 + Gradle 8.7)
 cd installers/android

@@ -51,7 +51,7 @@ jobs:
             | Plataforma | Fitxer |
             | --- | --- |
             | Windows | `LaboApp-Setup.exe` |
-            | macOS | `LaboApp-macOS.dmg` |
+            | macOS | `LaboApp-macOS.zip` (i `LaboApp-macOS.dmg` si ja s'ha publicat) |
             | Android | `LaboApp-Android.apk` |
             | iOS / iPadOS | `LaboApp-iOS.mobileconfig` |
 

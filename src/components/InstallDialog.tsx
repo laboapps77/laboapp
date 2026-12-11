@@ -15,7 +15,7 @@ const INSTALLERS = [
   {
     platform: 'macos',
     os: 'macOS',
-    file: 'LaboApp-macOS.dmg',
+    file: 'LaboApp-macOS.zip',
     detail: 'App per arrossegar a Aplicacions',
   },
   {
@@ -89,7 +89,7 @@ function getPlatformHelp(platform: Platform): PlatformHelp {
       return {
         title: 'Mac',
         steps: [
-          'Baixa LaboApp-macOS.dmg i obre’l.',
+          'Baixa LaboApp-macOS.zip i obre’l.',
           'Arrossega LaboApp a la carpeta Aplicacions.',
           'Al primer inici, fes clic dret sobre LaboApp → «Obrir».',
         ],
