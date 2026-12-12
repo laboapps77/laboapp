@@ -224,7 +224,22 @@ export default function App() {
           </button>
           {showAbout && (
             <div id="about-popover" className="about-popover" role="status">
-              Aplicació creada per Dani Cano per a Laboratori Musical
+              Aplicació creada per{' '}
+              <a
+                href="https://www.instagram.com/danicano.music/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Dani Cano
+              </a>{' '}
+              per a{' '}
+              <a
+                href="https://www.instagram.com/laboratorimusical/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Laboratori Musical
+              </a>
             </div>
           )}
         </div>

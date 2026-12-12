@@ -111,6 +111,16 @@ button {
   line-height: 1.5;
 }
 
+.about-popover a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.about-popover a:hover {
+  color: var(--text);
+}
+
 .brand-mark {
   width: 14px;
   height: 14px;
