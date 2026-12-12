@@ -67,7 +67,7 @@ npm run icons   # regenera les icones des de assets/icon-source.png
 
 ### Instal·ladors
 
-Cada push a `main` compila quatre paquets i els publica a la release
+Cada push a `main` compila els instal·ladors i els publica a la release
 [`latest`](https://github.com/laboapps77/laboapp/releases/latest). Els enllaços
 `/releases/latest/download/<fitxer>` sempre apunten a l'última versió.
 
@@ -81,6 +81,26 @@ Cada push a `main` compila quatre paquets i els publica a la release
 Com que tots els paquets obren la versió publicada, **no cal reinstal·lar** quan
 canvia l'app.
 
+### Per què hi ha instal·ladors si ja es pot instal·lar des del navegador?
+
+En la majoria de casos **no cal cap instal·lador**: Chrome, Edge i Safari poden
+crear una icona de Labo App directament des de la pàgina web
+(*menú ⋮ → Instal·la l'aplicació* o *Comparteix → Afegeix a la pantalla d'inici*).
+Els fitxers de la release són opcionals i serveixen per quan aquesta opció no hi
+és o no és còmoda:
+
+- **Windows**: crea les dreceres al menú Inici i a l'escriptori i obre la PWA en
+  una finestra sense barra d'adreces, sense dependre del menú del navegador.
+- **macOS**: `LaboApp.app` fa el mateix amb una icona al Launchpad i a Aplicacions.
+- **Android**: l'APK és un embolcall WebView de la mateixa pàgina. És útil si el
+  navegador no ofereix la instal·lació o si vols una icona pròpia; no inclou
+  l'app a dins ni substitueix la PWA.
+- **iOS / iPadOS**: el perfil `.mobileconfig` crea un Web Clip idèntic al que fa
+  *Afegeix a la pantalla d'inici*, però sense haver de fer els passos manualment.
+
+Cap instal·lador no porta l'aplicació dins: tots carreguen la versió publicada i
+s'actualitzen sols. Per això el contingut és tan petit.
+
 Avisos i detalls:
 
 - **Windows**: si SmartScreen avisa, tria *Més informació* → *Executa de totes
@@ -88,8 +108,9 @@ Avisos i detalls:
 - **macOS**: descomprimeix el `.zip`, arrossega `LaboApp` a Aplicacions i, la
   primera vegada, fes clic dret sobre l'app → *Obrir*. Si diu que està malmesa,
   executa `xattr -dr com.apple.quarantine /Applications/LaboApp.app`.
-- **Android**: cal permetre la instal·lació d'orígens desconeguts. L'APK no és
-  apte per a Google Play (signatura de prova). És un embolcall WebView perquè una
+- **Android**: si Chrome ja ofereix *Instal·la l'aplicació*, no cal l'APK. Si el
+  fas servir, cal permetre la instal·lació d'orígens desconeguts. L'APK no és
+  apte per a Google Play (signatura de prova) i és un embolcall WebView perquè una
   TWA no pot verificar Digital Asset Links a l'arrel de `github.io`.
 - **iOS**: baixa el perfil amb Safari i instal·la'l des de *Ajustos → General →
   VPN i gestió de dispositius → Perfil baixat*. iOS mostra un avís perquè el

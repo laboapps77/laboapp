@@ -25,9 +25,11 @@ export default function App() {
   const [reference, setReference] = useState(440);
   const [showSettings, setShowSettings] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const settingsRef = useRef<HTMLElement | null>(null);
   const settingsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const brandRef = useRef<HTMLDivElement | null>(null);
   const { status, reading, level, error, start, stop } = useTuner(reference);
 
   const listening = status === 'listening';
@@ -53,6 +55,24 @@ export default function App() {
   }, []);
 
   const closeInstall = useCallback(() => setShowInstall(false), []);
+
+  useEffect(() => {
+    if (!showAbout) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!brandRef.current?.contains(event.target as Node)) setShowAbout(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowAbout(false);
+    };
+
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showAbout]);
 
   useEffect(() => {
     if (!showSettings) return;
@@ -173,9 +193,40 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
+        <div className="brand" ref={brandRef}>
           <span className="brand-mark" aria-hidden="true" />
           <span>Labo App</span>
+          <button
+            className="brand-info"
+            onClick={() => setShowAbout((value) => !value)}
+            aria-expanded={showAbout}
+            aria-controls="about-popover"
+            aria-label="Sobre Labo App"
+            title="Sobre Labo App"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              />
+              <path
+                d="M12 11v5.5"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+              <circle cx="12" cy="7.7" r="1.1" fill="currentColor" />
+            </svg>
+          </button>
+          {showAbout && (
+            <div id="about-popover" className="about-popover" role="status">
+              Aplicació creada per Dani Cano per a Laboratori Musical
+            </div>
+          )}
         </div>
         <div className="topbar-actions">
           <a

@@ -10,7 +10,7 @@
   --good: #34d399;
   --good-soft: rgba(52, 211, 153, 0.16);
   --warn: #fbbf24;
-  --bad: #f87171;
+  --bad: #ff2d2d;
   --radius: 18px;
   --note-size: clamp(4.5rem, 20vw, 7rem);
 
@@ -60,11 +60,55 @@ button {
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   font-weight: 650;
   letter-spacing: 0.02em;
+}
+
+.brand-info {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.brand-info:hover,
+.brand-info[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.about-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
 
 .brand-mark {
@@ -261,6 +305,10 @@ button {
   font-size: 0.82rem;
   line-height: 1.5;
   text-align: center;
+}
+
+.install-explain {
+  margin: -6px 0 14px;
 }
 
 .install-grid {
@@ -591,7 +639,7 @@ button {
 
 .gauge-off .gauge-needle {
   background: var(--bad);
-  box-shadow: 0 0 18px rgba(248, 113, 113, 0.5);
+  box-shadow: 0 0 18px rgba(255, 45, 45, 0.55);
 }
 
 .gauge-idle .gauge-needle {

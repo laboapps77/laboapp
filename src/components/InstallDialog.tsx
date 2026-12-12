@@ -22,7 +22,7 @@ const INSTALLERS = [
     platform: 'android',
     os: 'Android',
     file: 'LaboApp-Android.apk',
-    detail: 'APK per instal·lar al mòbil o la tauleta',
+    detail: 'Opcional: només si no instal·les des del navegador',
   },
   {
     platform: 'ios',
@@ -69,11 +69,10 @@ function getPlatformHelp(platform: Platform): PlatformHelp {
       return {
         title: 'Android',
         steps: [
-          'Baixa l’APK i obre’l.',
-          'Si Android ho demana, permet instal·lar aplicacions d’aquesta font.',
-          'També pots fer servir Chrome: menú ⋮ → «Instal·la l’aplicació».',
+          'Si Chrome t’ofereix «Instal·la l’aplicació», no cal l’APK: és la via més ràpida.',
+          'L’APK només és una alternativa. Si el baixes, obre’l i permet instal·lar aplicacions d’aquesta font.',
         ],
-        note: 'L’APK està signat amb una clau de prova: serveix per instal·lar-lo manualment, no per publicar-lo a Google Play.',
+        note: 'L’APK és un embolcall de la mateixa web: no duu l’app a dins ni funciona sense internet la primera vegada. Està signat amb una clau de prova, així que no es pot publicar a Google Play.',
       };
     case 'windows':
       return {
@@ -149,6 +148,11 @@ export function InstallDialog({ onClose, onNativeInstall }: InstallDialogProps) 
         <p className="install-lead">
           Tria la teva plataforma. Les apps obren la versió publicada, així que
           s’actualitzen soles i continuen funcionant offline.
+        </p>
+        <p className="install-lead install-explain">
+          També la pots instal·lar directament des del navegador, sense baixar
+          res. Els instal·ladors són opcionals: només creen una icona pròpia i
+          obren l’app en una finestra independent.
         </p>
 
         <div className="install-grid">
