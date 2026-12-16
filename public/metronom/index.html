@@ -182,6 +182,51 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .bpm-number {
+        background: none;
+        border: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        line-height: inherit;
+        padding: 0;
+        margin: 0;
+        cursor: text;
+        min-width: 2.2ch;
+        border-bottom: 2px solid transparent;
+      }
+
+      .bpm-number:hover,
+      .bpm-number:focus-visible {
+        color: var(--accent);
+        border-bottom-color: rgba(34, 211, 238, 0.35);
+        outline: none;
+      }
+
+      .bpm-input {
+        width: 3.3ch;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--accent);
+        color: var(--accent);
+        font: inherit;
+        letter-spacing: inherit;
+        line-height: inherit;
+        padding: 0;
+        margin: 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        outline: none;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+
+      .bpm-input::-webkit-outer-spin-button,
+      .bpm-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
       .bpm-unit {
         display: block;
         font-size: 0.7rem;
@@ -359,9 +404,18 @@
       <main class="card">
         <span class="label" id="bpm-label">Pulsacions per minut</span>
         <div class="bpm-row" role="group" aria-labelledby="bpm-label">
-          <button id="minus" class="stepper" aria-label="Baixa el tempo 1 BPM">−</button>
+          <button id="minus" class="stepper" aria-label="Baixa el tempo 1 BPM">-</button>
           <output id="bpm" class="bpm-value" aria-live="polite" aria-atomic="true">
-            120<span class="bpm-unit">BPM</span>
+            <button
+              id="bpm-edit"
+              class="bpm-number"
+              type="button"
+              aria-label="Escriu el tempo en BPM"
+              title="Toca per escriure el tempo"
+            >
+              120
+            </button>
+            <span class="bpm-unit">BPM</span>
           </output>
           <button id="plus" class="stepper" aria-label="Puja el tempo 1 BPM">+</button>
         </div>
@@ -466,7 +520,10 @@
         }
 
         function renderBpm() {
-          bpmOutput.innerHTML = `${bpm}<span class="bpm-unit">BPM</span>`;
+          bpmOutput.innerHTML =
+            `<button id="bpm-edit" class="bpm-number" type="button" aria-label="Escriu el tempo en BPM" title="Toca per escriure el tempo">${bpm}</button>` +
+            '<span class="bpm-unit">BPM</span>';
+          bpmOutput.querySelector('#bpm-edit').addEventListener('click', startBpmEdit);
           speed.value = String(bpm);
           minus.disabled = bpm <= MIN_BPM;
           plus.disabled = bpm >= MAX_BPM;
@@ -475,6 +532,35 @@
         function setBpm(value) {
           bpm = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(value)));
           renderBpm();
+        }
+
+        function startBpmEdit() {
+          if (bpmOutput.querySelector('.bpm-input')) return;
+          bpmOutput.innerHTML =
+            `<input id="bpm-input" class="bpm-input" type="number" min="${MIN_BPM}" max="${MAX_BPM}" step="1" inputmode="numeric" value="${bpm}" aria-label="Tempo en pulsacions per minut">` +
+            '<span class="bpm-unit">BPM</span>';
+          const input = bpmOutput.querySelector('#bpm-input');
+
+          const commit = () => {
+            if (!input.isConnected) return;
+            const raw = input.value.trim();
+            const value = Number(raw);
+            if (raw !== '' && Number.isFinite(value)) setBpm(value);
+            else renderBpm();
+          };
+
+          input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              commit();
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              renderBpm();
+            }
+          });
+          input.addEventListener('blur', commit);
+          input.addEventListener('focus', () => input.select());
+          input.focus();
         }
 
         function scheduleClick(beat, time) {
