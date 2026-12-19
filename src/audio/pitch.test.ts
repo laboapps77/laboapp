@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectPitch, downsample } from './pitch';
+import { detectPitch, downsample, TUNER_MIN_FREQUENCY } from './pitch';
 
 const SAMPLE_RATE = 44100;
 // Els tons greus s'analitzen amb una finestra de 8192 mostres decimada per 2,
@@ -29,7 +29,12 @@ function detectLow(frequency: number, amplitude = 0.5) {
 }
 
 /** Senyal amb harmònics, per simular una corda enregistrada amb un mòbil. */
-function harmonics(frequency: number, amplitudes: number[]): Float32Array {
+function harmonics(
+  frequency: number,
+  amplitudes: number[],
+  subharmonic = 0,
+  subAmplitude = 0,
+): Float32Array {
   const buffer = new Float32Array(LOW_BUFFER_LENGTH);
   for (let i = 0; i < buffer.length; i += 1) {
     let sample = 0;
@@ -37,6 +42,9 @@ function harmonics(frequency: number, amplitudes: number[]): Float32Array {
       sample +=
         amplitudes[n] *
         Math.sin((2 * Math.PI * (n + 1) * frequency * i) / SAMPLE_RATE);
+    }
+    if (subharmonic > 0) {
+      sample += subAmplitude * Math.sin((2 * Math.PI * subharmonic * i) / SAMPLE_RATE);
     }
     buffer[i] = sample;
   }
@@ -159,6 +167,54 @@ describe('harmònics (corda de baix amb el fonamental atenuat)', () => {
 
     expect(estimate).not.toBeNull();
     expect(centsError(estimate!.frequency, f0)).toBeLessThan(15);
+  });
+});
+
+describe('baix elèctric de 5 cordes', () => {
+  // Afinació estàndard, de la corda 5 (més greu) a la corda 1. L'afinador
+  // només baixa fins a 27 Hz perquè per sota apareixen subharmònics falsos.
+  const strings: Array<[string, number]> = [
+    ['corda 5, B0', 30.87],
+    ['corda 4, E1', 41.2],
+    ['corda 3, A1', 55],
+    ['corda 2, D2', 73.42],
+    ['corda 1, G2', 98],
+  ];
+
+  it.each(strings)('detecta %s amb harmònics de corda', (_label, frequency) => {
+    const estimate = detectPitch(harmonics(frequency, [1, 0.6, 0.35, 0.2]), LOW_SAMPLE_RATE, {
+      minFrequency: TUNER_MIN_FREQUENCY,
+    });
+
+    expect(estimate).not.toBeNull();
+    expect(centsError(estimate!.frequency, frequency)).toBeLessThan(15);
+  });
+
+  it('accepta el drop A (27,5 Hz)', () => {
+    const estimate = detectPitch(harmonics(27.5, [1, 0.6, 0.35, 0.2]), LOW_SAMPLE_RATE, {
+      minFrequency: TUNER_MIN_FREQUENCY,
+    });
+
+    expect(estimate).not.toBeNull();
+    expect(centsError(estimate!.frequency, 27.5)).toBeLessThan(15);
+  });
+
+  // Components baixos paràsits (corda simpatètica, ressonància, soroll) feien
+  // mostrar G0 (24,5 Hz) o E0 (20,6 Hz) en lloc de la nota real de la corda.
+  it.each([
+    ['corda 2 (D2) amb un component G0', 73.42, 24.5],
+    ['corda 1 (G2) amb un component G0', 98, 24.5],
+    ['corda 4 (E1) amb un component E0', 41.2, 20.6],
+    ['corda 5 (B0) amb un component B-1', 30.87, 15.43],
+  ])('no confon %s', (_label, frequency, subharmonic) => {
+    const estimate = detectPitch(
+      harmonics(frequency, [1, 0.6, 0.35, 0.2], subharmonic, 0.25),
+      LOW_SAMPLE_RATE,
+      { minFrequency: TUNER_MIN_FREQUENCY },
+    );
+
+    expect(estimate).not.toBeNull();
+    expect(centsError(estimate!.frequency, frequency)).toBeLessThan(15);
   });
 });
 

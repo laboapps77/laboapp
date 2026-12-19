@@ -9,8 +9,9 @@ Labo App: afinador cromàtic instal·lable, amb micròfon i funcionament offline
 - **Offline**: un cop carregada, funciona sense xarxa.
 - **Sensibilitat alta fixa** per captar notes fluixes sense configurar res.
 - **Referència A4 ajustable** d'1 en 1 Hz (415–445 Hz).
-- **Rang ampli**: d'uns 18 Hz a 4,5 kHz; cobreix el B0 d'un baix de 5 cordes i
-  afinacions drop/down (A0, G#0, F#0…).
+- **Rang de l'afinador**: de 27 Hz a 4,5 kHz; cobreix el B0 d'un baix de 5 cordes
+  i el drop A (27,5 Hz). El límit evita lectures falses de subharmònics (G0, E0)
+  en cordes greus. El detector intern arriba a 18 Hz per a altres usos.
 - **Privacitat**: l'àudio es processa al dispositiu; no s'envia enlloc.
 
 ## Stack

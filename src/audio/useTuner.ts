@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analysisSettings } from './analysis';
 import { frequencyToNote, type NoteReading } from './notes';
-import { detectPitch, downsample, rms } from './pitch';
+import { detectPitch, downsample, rms, TUNER_MIN_FREQUENCY } from './pitch';
 import { SENSITIVITY_CONFIG } from './sensitivity';
 
 export type TunerStatus = 'idle' | 'starting' | 'listening' | 'error';
@@ -170,6 +170,7 @@ export function useTuner(referenceA4: number): TunerApi {
         const estimate = detectPitch(
           downsample(buffer, factor, downsampled),
           effectiveSampleRate,
+          { minFrequency: TUNER_MIN_FREQUENCY },
         );
         if (!estimate || estimate.clarity < minClarity) {
           clearIfStale();

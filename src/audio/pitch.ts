@@ -13,9 +13,13 @@ export interface PitchEstimate {
   clarity: number;
 }
 
-// 18 Hz cobreix el B0 del baix de 5 cordes (30.87 Hz), el drop A (27.5 Hz)
-// i afinacions baixes fins a ~D0, incloent-hi baixos de 6 cordes (F#0 = 23.12 Hz).
+// Rang ampli del detector (baixos de 6 cordes, drop tunings, etc.).
 export const MIN_FREQUENCY = 18;
+// Rang que fa servir l'afinador: la nota més baixa d'un baix de 5 cordes és
+// B0 (30.87 Hz) i la següent afinació habitual és drop A (27.5 Hz). Baixar
+// més permet a YIN trobar subharmònics falsos (G0 = 24.5 Hz, E0 = 20.6 Hz)
+// i mostrar una nota o una octava equivocada en cordes greus.
+export const TUNER_MIN_FREQUENCY = 27;
 export const MAX_FREQUENCY = 4500;
 
 const DEFAULT_THRESHOLD = 0.15;
@@ -25,11 +29,12 @@ const FALLBACK_THRESHOLD = 0.55;
 // per sota de ~100 Hz; en una corda greu pot deixar gairebé només el 2n o 3r
 // harmònic (A1 55 Hz → 165 Hz, que es mostra com a E3). Quan el primer mínim
 // de YIN és imperfecte, un múltiple del període pot ser molt millor perquè el
-// fonamental hi completa el cicle. Per a un to pur, en canvi, tots els
-// múltiples són igual de bons: només corregim si el mínim inicial era dolent.
-const HARMONIC_GUARD = 0.008;
-const HARMONIC_RATIO = 0.35;
-const HARMONIC_MIN_NORM = 0.05;
+// fonamental hi completa el cicle. Només corregim si el mínim inicial és
+// clarament dolent: una nota real amb el fonamental present dona un mínim molt
+// bo (< 0.002 fins i tot amb soroll), i corregir-lo feia saltar l'octava avall.
+const HARMONIC_GUARD = 0.015;
+const HARMONIC_RATIO = 0.1;
+const HARMONIC_MIN_NORM = 0.01;
 const HARMONIC_MAX_FACTOR = 4;
 
 /** Valor eficaç (RMS) de la senyal: serveix per distingir so de silenci. */
