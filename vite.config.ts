@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -9,9 +11,20 @@ const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? '';
 const isUserSite = repoName.toLowerCase().endsWith('.github.io');
 const base =
   process.env.GITHUB_ACTIONS === 'true' && repoName && !isUserSite ? `/${repoName}/` : '/';
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   base,
+  // L'inici i l'afinador són dues pàgines independents: el metrònom ja és un
+  // fitxer estàtic a public/. Així cada ruta té un index.html real a GitHub Pages.
+  build: {
+    rollupOptions: {
+      input: {
+        home: resolve(rootDir, 'index.html'),
+        afinador: resolve(rootDir, 'afinador', 'index.html'),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -50,9 +63,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: 'index.html',
-        // El metrònom és una pàgina independent, no una ruta de l'SPA: si el
-        // fallback de navegació serveix index.html, l'enllaç sembla no fer res.
-        navigateFallbackDenylist: [/\/metronom(?:\/|$)/],
+        // Metrònom i afinador són pàgines independents, no rutes de l'SPA: si el
+        // fallback de navegació serveix l'inici, l'enllaç sembla no fer res.
+        navigateFallbackDenylist: [/\/metronom(?:\/|$)/, /\/afinador(?:\/|$)/],
         runtimeCaching: [
           {
             urlPattern: /\/metronom(?:\/index\.html)?\/?(?:\?|$)/,
@@ -60,6 +73,14 @@ export default defineConfig({
             options: {
               cacheName: 'metronom-page',
               precacheFallback: { fallbackURL: `${base}metronom/index.html` },
+            },
+          },
+          {
+            urlPattern: /\/afinador(?:\/index\.html)?\/?(?:\?|$)/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'afinador-page',
+              precacheFallback: { fallbackURL: `${base}afinador/index.html` },
             },
           },
         ],

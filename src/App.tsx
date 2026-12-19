@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTuner } from './audio/useTuner';
 import { Gauge } from './components/Gauge';
-import { InstallDialog } from './components/InstallDialog';
 import { LevelMeter } from './components/LevelMeter';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 const MIN_REFERENCE = 415;
 const MAX_REFERENCE = 445;
@@ -24,12 +18,8 @@ function getAudioContextClass(): typeof AudioContext | undefined {
 export default function App() {
   const [reference, setReference] = useState(440);
   const [showSettings, setShowSettings] = useState(false);
-  const [showInstall, setShowInstall] = useState(false);
-  const [showAbout, setShowAbout] = useState(false);
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const settingsRef = useRef<HTMLElement | null>(null);
   const settingsButtonRef = useRef<HTMLButtonElement | null>(null);
-  const brandRef = useRef<HTMLDivElement | null>(null);
   const { status, reading, level, error, start, stop } = useTuner(reference);
 
   const listening = status === 'listening';
@@ -53,26 +43,6 @@ export default function App() {
     setShowSettings(false);
     settingsButtonRef.current?.focus();
   }, []);
-
-  const closeInstall = useCallback(() => setShowInstall(false), []);
-
-  useEffect(() => {
-    if (!showAbout) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (!brandRef.current?.contains(event.target as Node)) setShowAbout(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowAbout(false);
-    };
-
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [showAbout]);
 
   useEffect(() => {
     if (!showSettings) return;
@@ -110,16 +80,6 @@ export default function App() {
       window.removeEventListener('keydown', retry);
     };
   }, [status, start]);
-
-  useEffect(() => {
-    const handler = (event: Event) => {
-      event.preventDefault();
-      setInstallEvent(event as BeforeInstallPromptEvent);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
 
   const toggleMicrophone = useCallback(() => {
     if (listening) {
@@ -171,14 +131,6 @@ export default function App() {
     }
   }, [listening, reading, start, stop]);
 
-  const install = useCallback(async () => {
-    if (!installEvent) return;
-    await installEvent.prompt();
-    await installEvent.userChoice;
-    setInstallEvent(null);
-    setShowInstall(false);
-  }, [installEvent]);
-
   const noteLabel = reading ? `${reading.note}${reading.octave}` : '—';
   const centsLabel = reading
     ? `${reading.cents >= 0 ? '+' : ''}${reading.cents.toFixed(1)} ¢`
@@ -192,85 +144,38 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand" ref={brandRef}>
+      <header className="topbar topbar-centered">
+        <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
           <span>Labo App</span>
-          <button
-            className="brand-info"
-            onClick={() => setShowAbout((value) => !value)}
-            aria-expanded={showAbout}
-            aria-controls="about-popover"
-            aria-label="Sobre Labo App"
-            title="Sobre Labo App"
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              />
-              <path
-                d="M12 11v5.5"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="7.7" r="1.1" fill="currentColor" />
-            </svg>
-          </button>
-          {showAbout && (
-            <div id="about-popover" className="about-popover" role="status">
-              Aplicació creada per{' '}
-              <a
-                href="https://www.instagram.com/danicano.music/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Dani Cano
-              </a>{' '}
-              per a{' '}
-              <a
-                href="https://www.instagram.com/laboratorimusical/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Laboratori Musical
-              </a>
-            </div>
-          )}
         </div>
+        <a
+          className="home-button"
+          href={import.meta.env.BASE_URL}
+          title="Torna a l'inici"
+          aria-label="Inici"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M3 11.5 12 4l9 7.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M5.5 10.5V20h13v-9.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path d="M10 20v-5h4v5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+          <span>Inici</span>
+        </a>
         <div className="topbar-actions">
-          <a
-            className="ghost icon-button"
-            href={`${import.meta.env.BASE_URL}metronom/?from=tuner`}
-            title="Obre el metrònom"
-            aria-label="Obre el metrònom"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path
-                d="M9 5h6l3 16H6L9 5Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12 17V2M9.5 11h5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="17" r="1.2" fill="currentColor" />
-            </svg>
-          </a>
-          <button className="ghost" onClick={() => setShowInstall(true)}>
-            Instal·la
-          </button>
           <button
             ref={settingsButtonRef}
             className="ghost"
@@ -283,13 +188,6 @@ export default function App() {
           </button>
         </div>
       </header>
-
-      {showInstall && (
-        <InstallDialog
-          onClose={closeInstall}
-          onNativeInstall={installEvent ? () => void install() : undefined}
-        />
-      )}
 
       {showSettings && (
         <div className="modal-backdrop" onClick={closeSettings}>

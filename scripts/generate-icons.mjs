@@ -84,6 +84,15 @@ for (const [relativePath, size, padding] of publicIcons) {
   await writeIcon(relativePath, size, padding);
 }
 
+// Logo de Laboratori Musical per a la pantalla d'inici. Es deixa amb fons
+// transparent perquè es mostra sobre una targeta clara.
+const homeLogo = await sharp(trimmed)
+  .resize(512, 512, { fit: 'inside', kernel: sharp.kernel.lanczos3 })
+  .png()
+  .toBuffer();
+writeFileSync(resolve(root, 'public/laboratori-musical.png'), homeLogo);
+console.log(`✓ public/laboratori-musical.png (transparent)`);
+
 // Favicon per al navegador.
 const faviconSizes = [16, 24, 32, 48, 64, 128, 256];
 const faviconImages = [];

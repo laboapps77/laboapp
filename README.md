@@ -3,8 +3,8 @@
 Labo App: afinador cromàtic instal·lable, amb micròfon i funcionament offline.
 
 - **Una sola base de codi** per a mòbil, tauleta i escriptori.
-- **Metrònom inclòs**: l'icona de la barra superior obre el metrònom, que torna
-  a l'afinador amb la seva icona. Tots dos viuen a la mateixa PWA.
+- **Pantalla d'inici**: tria entre l'afinador i el metrònom; cadascun torna
+  a l'inici amb el botó «Inici». Tots dos viuen a la mateixa PWA.
 - **PWA**: s'instal·la des del navegador o amb els instal·ladors inclosos, sense botigues.
 - **Offline**: un cop carregada, funciona sense xarxa.
 - **Sensibilitat alta fixa** per captar notes fluixes sense configurar res.
@@ -28,13 +28,16 @@ amb **Capacitor**, sense reescriure el codi.
 
 ## Metrònom integrat
 
-El metrònom és una pàgina independent (`metronom/index.html`, a l'arrel del
-repositori o com a carpeta germana en local) que `scripts/sync-metronom.mjs` copia
-a `public/metronom/index.html` abans de
-`npm run dev` i `npm run build`. Així s'publica a `<base>/metronom/` amb la mateixa
-PWA: l'afinador hi enllaça des de l'icona de la barra superior i el metrònom
-torna a l'afinador amb la icona del diapasó. Funciona igual en local, a GitHub
-Pages i dins dels instal·ladors, perquè tots obren la versió publicada.
+L'inici és a `<base>/`, l'afinador a `<base>/afinador/` i el metrònom a
+`<base>/metronom/`. Són tres pàgines reals (cadascuna amb el seu `index.html`),
+així funcionen també a GitHub Pages i dins dels instal·ladors, que obren la
+versió publicada.
+
+El metrònom viu a `metronom/index.html` i `scripts/sync-metronom.mjs` el copia a
+`public/metronom/index.html` abans de `npm run dev` i `npm run build`.
+L'afinador i l'inici comparteixen bundle de React; el fitxer `afinador/index.html`
+és una segona entrada de Vite. Cada eina només té el botó «Inici»; la informació
+de l'autor, el botó d'instal·lació i el selector d'eines són a la pantalla d'inici.
 
 ## Requisits
 
@@ -50,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Obre `http://localhost:5173`.
+Obre `http://localhost:5173` (inici), `/afinador/` o `/metronom/`.
 
 > Si després d'editar el codi el navegador mostra errors del tipus
 > `X is not defined`, atura el servidor, esborra `node_modules/.vite` i torna'l
@@ -197,6 +200,8 @@ Tampoc no cal pujar `dist`: el genera GitHub Actions.
 ## Estructura
 
 ```
+index.html          pantalla d'inici
+afinador/index.html entrada de l'afinador
 src/
   audio/
     pitch.ts        YIN + RMS + decimació
@@ -205,15 +210,19 @@ src/
     useTuner.ts     micròfon, bucle de detecció i estat
     *.test.ts       proves
   components/
+    Brand.tsx          capçalera i info de l'autor
     Gauge.tsx          indicador de cents
+    Home.tsx           pantalla d'inici
     InstallDialog.tsx  instal·lació per plataforma
     LevelMeter.tsx     nivell d'entrada
-  App.tsx           pantalla principal
+  App.tsx           pantalla de l'afinador
+  main.tsx          tria la pàgina segons l'entrada HTML
   styles.css
 public/
   metronom/index.html  còpia publicada del metrònom
+  laboratori-musical.png  logo de la pantalla d'inici
 assets/
-  icon-source.png       imatge original de les icones
+  icon-source.png       imatge original de les icones i del logo
 scripts/
   generate-icons.mjs    genera PWA, favicon, Windows i Android
   sync-metronom.mjs     copia el metrònom a public/
