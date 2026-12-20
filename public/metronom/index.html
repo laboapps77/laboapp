@@ -480,8 +480,59 @@
         line-height: 1.5;
       }
 
+      .training-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .training-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .number-input {
+        width: 100%;
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .training-status {
+        margin: 14px 0 0;
+        min-height: 1.2em;
+      }
+
+      .training-status.active {
+        color: var(--accent);
+      }
+
       @media (max-width: 400px) {
-        .settings {
+        .settings,
+        .training-grid {
           grid-template-columns: 1fr;
         }
       }
@@ -633,9 +684,33 @@
         </div>
         <p class="hint">
           El so es genera al teu dispositiu. Funciona sense connexió.<br />
-          Espai: inicia o atura ? Control dret o T: marca el tempo amb el dit ? Fletxes amunt/avall: ajusta el BPM.<br />
+          Espai: inicia o atura; Control dret o T: marca el tempo amb el dit; Fletxes amunt/avall: ajusta el BPM.<br />
           Subdivisió: tria negra, corxeres, treset, semicorxeres o shuffle. El primer cop de cada pulsació és més agut.
         </p>
+      </section>
+
+      <section class="card" aria-labelledby="training-title">
+        <div class="training-head">
+          <div>
+            <span class="label" id="training-title" style="margin-bottom: 4px">Entrenament</span>
+            <p class="hint" style="margin: 0">Puja el tempo automàticament cada cert nombre de compassos.</p>
+          </div>
+          <label class="toggle" for="training-enabled">
+            <input id="training-enabled" type="checkbox" />
+            <span>Actiu</span>
+          </label>
+        </div>
+        <div class="training-grid">
+          <div class="field">
+            <label class="label" for="training-bars">Cada (compassos)</label>
+            <input id="training-bars" class="number-input" type="number" min="1" max="99" step="1" value="4" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label class="label" for="training-step">Puja (BPM)</label>
+            <input id="training-step" class="number-input" type="number" min="1" max="50" step="1" value="2" inputmode="numeric" />
+          </div>
+        </div>
+        <p id="training-status" class="hint training-status" aria-live="polite">Desactivat.</p>
       </section>
     </div>
 
@@ -662,6 +737,10 @@
         const tap = document.getElementById('tap');
         const state = document.getElementById('state');
         const subdivisionButtons = [...document.querySelectorAll('.subdivision')];
+        const trainingEnabled = document.getElementById('training-enabled');
+        const trainingBarsInput = document.getElementById('training-bars');
+        const trainingStepInput = document.getElementById('training-step');
+        const trainingStatus = document.getElementById('training-status');
 
         let bpm = Number(speed.value);
         let playing = false;
@@ -676,6 +755,12 @@
         const tapTimes = [];
         let subdivision = '1';
         let subVolumeValue = Number(subVolume.value);
+        let trainingOn = false;
+        let trainingBars = 4;
+        let trainingStep = 2;
+        let barsDone = 0;
+        let trainingReachedMax = false;
+        let firstBar = true;
 
         function loadSettings() {
           try {
@@ -699,6 +784,13 @@
             if (typeof saved.subdivision === 'string' && ['1', '2', '3', '4', 'swing'].includes(saved.subdivision)) {
               subdivision = saved.subdivision;
             }
+            if (typeof saved.trainingOn === 'boolean') trainingOn = saved.trainingOn;
+            if (typeof saved.trainingBars === 'number') {
+              trainingBars = Math.min(99, Math.max(1, Math.round(saved.trainingBars)));
+            }
+            if (typeof saved.trainingStep === 'number') {
+              trainingStep = Math.min(50, Math.max(1, Math.round(saved.trainingStep)));
+            }
           } catch {
             // Ignora configuració malmesa.
           }
@@ -714,6 +806,9 @@
                 volume: Number(volume.value),
                 subVolume: subVolumeValue,
                 subdivision,
+                trainingOn,
+                trainingBars,
+                trainingStep,
               }),
             );
           } catch {
@@ -727,6 +822,66 @@
           if (subdivision === '4') return [0, 0.25, 0.5, 0.75];
           if (subdivision === 'swing') return [0, 2 / 3];
           return [0];
+        }
+
+        function renderTrainingStatus() {
+          trainingStatus.classList.toggle('active', trainingOn);
+          if (!trainingOn) {
+            trainingStatus.textContent = 'Desactivat.';
+            return;
+          }
+          if (trainingReachedMax || bpm >= MAX_BPM) {
+            trainingStatus.textContent = `Límit assolit (${MAX_BPM} BPM).`;
+            return;
+          }
+          const remaining = Math.max(0, trainingBars - barsDone);
+          const barsWord = remaining === 1 ? 'compàs' : 'compassos';
+          const barsWordDone = trainingBars === 1 ? 'compàs' : 'compassos';
+          trainingStatus.textContent = `Cada ${trainingBars} ${barsWordDone} +${trainingStep} BPM. Falta ${remaining} ${barsWord}.`;
+        }
+
+        function readTrainingNumber(input, min, max, fallback) {
+          const value = Number(input.value);
+          if (!Number.isFinite(value)) return fallback;
+          return Math.min(max, Math.max(min, Math.round(value)));
+        }
+
+        function syncTrainingInputs() {
+          trainingEnabled.checked = trainingOn;
+          trainingBarsInput.value = String(trainingBars);
+          trainingStepInput.value = String(trainingStep);
+          renderTrainingStatus();
+        }
+
+        function resetTrainingProgress() {
+          barsDone = 0;
+          trainingReachedMax = bpm >= MAX_BPM;
+          renderTrainingStatus();
+        }
+
+        function handleBarStart() {
+          if (!trainingOn || trainingReachedMax) return;
+          if (firstBar) {
+            firstBar = false;
+            renderTrainingStatus();
+            return;
+          }
+          barsDone += 1;
+          if (barsDone < trainingBars) {
+            renderTrainingStatus();
+            return;
+          }
+          barsDone = 0;
+          if (bpm >= MAX_BPM) {
+            trainingReachedMax = true;
+            renderTrainingStatus();
+            return;
+          }
+          setBpm(bpm + trainingStep);
+          if (bpm >= MAX_BPM) {
+            trainingReachedMax = true;
+          }
+          renderTrainingStatus();
         }
 
         function accents() {
@@ -812,6 +967,7 @@
 
         function scheduler() {
           while (nextNoteTime < audioContext.currentTime + SCHEDULE_AHEAD) {
+            if (currentBeat === 0) handleBarStart();
             const beatDuration = 60 / bpm;
             const offsets = subdivisionOffsets();
             offsets.forEach((offset, index) => {
@@ -849,6 +1005,10 @@
 
           playing = true;
           currentBeat = 0;
+          barsDone = 0;
+          trainingReachedMax = bpm >= MAX_BPM;
+          firstBar = true;
+          renderTrainingStatus();
           nextNoteTime = audioContext.currentTime + 0.05;
           visualQueue.length = 0;
           renderBeats(-1);
@@ -868,6 +1028,7 @@
           timer = null;
           visualQueue.length = 0;
           renderBeats(-1);
+          resetTrainingProgress();
           playButton.textContent = 'Inicia';
           playButton.classList.remove('playing');
           state.textContent = 'Aturat';
@@ -921,6 +1082,23 @@
           renderBeats(-1);
           saveSettings();
         });
+        trainingEnabled.addEventListener('change', (event) => {
+          trainingOn = event.target.checked;
+          resetTrainingProgress();
+          saveSettings();
+        });
+        trainingBarsInput.addEventListener('input', (event) => {
+          trainingBars = readTrainingNumber(event.target, 1, 99, trainingBars);
+          event.target.value = String(trainingBars);
+          resetTrainingProgress();
+          saveSettings();
+        });
+        trainingStepInput.addEventListener('input', (event) => {
+          trainingStep = readTrainingNumber(event.target, 1, 50, trainingStep);
+          event.target.value = String(trainingStep);
+          renderTrainingStatus();
+          saveSettings();
+        });
         volume.addEventListener('input', (event) => {
           if (masterGain) masterGain.gain.value = Number(event.target.value) / 100;
           saveSettings();
@@ -958,6 +1136,7 @@
         loadSettings();
         renderBpm();
         setSubdivision(subdivision);
+        syncTrainingInputs();
         renderBeats(-1);
       })();
     </script>
