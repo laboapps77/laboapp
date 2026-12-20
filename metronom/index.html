@@ -507,7 +507,7 @@
 
       .training-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 16px;
       }
 
@@ -682,11 +682,6 @@
           <button id="tap" class="tap">Toca 4 cops</button>
           <p class="key-info">Tecles: <kbd>Control dret</kbd> o <kbd>T</kbd></p>
         </div>
-        <p class="hint">
-          El so es genera al teu dispositiu. Funciona sense connexió.<br />
-          Espai: inicia o atura; Control dret o T: marca el tempo amb el dit; Fletxes amunt/avall: ajusta el BPM.<br />
-          Subdivisió: tria negra, corxeres, treset, semicorxeres o shuffle. El primer cop de cada pulsació és més agut.
-        </p>
       </section>
 
       <section class="card" aria-labelledby="training-title">
@@ -709,9 +704,19 @@
             <label class="label" for="training-step">Puja (BPM)</label>
             <input id="training-step" class="number-input" type="number" min="1" max="50" step="1" value="2" inputmode="numeric" />
           </div>
+          <div class="field">
+            <label class="label" for="training-max">Límit (BPM)</label>
+            <input id="training-max" class="number-input" type="number" min="30" max="300" step="1" value="300" inputmode="numeric" placeholder="300" />
+          </div>
         </div>
         <p id="training-status" class="hint training-status" aria-live="polite">Desactivat.</p>
       </section>
+
+      <p class="hint">
+        El so es genera al teu dispositiu. Funciona sense connexió.<br />
+        Espai: inicia o atura; Control dret o T: marca el tempo amb el dit; Fletxes amunt/avall: ajusta el BPM.<br />
+        Subdivisió: tria negra, corxeres, treset, semicorxeres o shuffle. El primer cop de cada pulsació és més agut.
+      </p>
     </div>
 
     <script>
@@ -740,6 +745,7 @@
         const trainingEnabled = document.getElementById('training-enabled');
         const trainingBarsInput = document.getElementById('training-bars');
         const trainingStepInput = document.getElementById('training-step');
+        const trainingMaxInput = document.getElementById('training-max');
         const trainingStatus = document.getElementById('training-status');
 
         let bpm = Number(speed.value);
@@ -758,6 +764,7 @@
         let trainingOn = false;
         let trainingBars = 4;
         let trainingStep = 2;
+        let trainingMax = MAX_BPM;
         let barsDone = 0;
         let trainingReachedMax = false;
         let firstBar = true;
@@ -791,6 +798,9 @@
             if (typeof saved.trainingStep === 'number') {
               trainingStep = Math.min(50, Math.max(1, Math.round(saved.trainingStep)));
             }
+            if (typeof saved.trainingMax === 'number') {
+              trainingMax = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(saved.trainingMax)));
+            }
           } catch {
             // Ignora configuració malmesa.
           }
@@ -809,6 +819,7 @@
                 trainingOn,
                 trainingBars,
                 trainingStep,
+                trainingMax,
               }),
             );
           } catch {
@@ -830,14 +841,14 @@
             trainingStatus.textContent = 'Desactivat.';
             return;
           }
-          if (trainingReachedMax || bpm >= MAX_BPM) {
-            trainingStatus.textContent = `Límit assolit (${MAX_BPM} BPM).`;
+          if (trainingReachedMax || bpm >= trainingMax) {
+            trainingStatus.textContent = `Límit assolit (${trainingMax} BPM).`;
             return;
           }
           const remaining = Math.max(0, trainingBars - barsDone);
           const barsWord = remaining === 1 ? 'compàs' : 'compassos';
           const barsWordDone = trainingBars === 1 ? 'compàs' : 'compassos';
-          trainingStatus.textContent = `Cada ${trainingBars} ${barsWordDone} +${trainingStep} BPM. Falta ${remaining} ${barsWord}.`;
+          trainingStatus.textContent = `Cada ${trainingBars} ${barsWordDone} +${trainingStep} BPM fins a ${trainingMax}. Falta ${remaining} ${barsWord}.`;
         }
 
         function readTrainingNumber(input, min, max, fallback) {
@@ -850,12 +861,13 @@
           trainingEnabled.checked = trainingOn;
           trainingBarsInput.value = String(trainingBars);
           trainingStepInput.value = String(trainingStep);
+          trainingMaxInput.value = String(trainingMax);
           renderTrainingStatus();
         }
 
         function resetTrainingProgress() {
           barsDone = 0;
-          trainingReachedMax = bpm >= MAX_BPM;
+          trainingReachedMax = bpm >= trainingMax;
           renderTrainingStatus();
         }
 
@@ -872,13 +884,14 @@
             return;
           }
           barsDone = 0;
-          if (bpm >= MAX_BPM) {
+          if (bpm >= trainingMax) {
             trainingReachedMax = true;
             renderTrainingStatus();
             return;
           }
-          setBpm(bpm + trainingStep);
-          if (bpm >= MAX_BPM) {
+          const nextBpm = Math.min(trainingMax, bpm + trainingStep);
+          setBpm(nextBpm);
+          if (nextBpm >= trainingMax) {
             trainingReachedMax = true;
           }
           renderTrainingStatus();
@@ -1006,7 +1019,7 @@
           playing = true;
           currentBeat = 0;
           barsDone = 0;
-          trainingReachedMax = bpm >= MAX_BPM;
+          trainingReachedMax = bpm >= trainingMax;
           firstBar = true;
           renderTrainingStatus();
           nextNoteTime = audioContext.currentTime + 0.05;
@@ -1097,6 +1110,22 @@
           trainingStep = readTrainingNumber(event.target, 1, 50, trainingStep);
           event.target.value = String(trainingStep);
           renderTrainingStatus();
+          saveSettings();
+        });
+        trainingMaxInput.addEventListener('input', (event) => {
+          const raw = event.target.value.trim();
+          if (raw === '') return;
+          const value = Number(raw);
+          if (!Number.isFinite(value)) return;
+          // No reescrivim el camp mentre s'escriu (permet teclejar "120" sense saltar a 300).
+          trainingMax = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(value)));
+          resetTrainingProgress();
+          saveSettings();
+        });
+        trainingMaxInput.addEventListener('blur', () => {
+          trainingMax = readTrainingNumber(trainingMaxInput, MIN_BPM, MAX_BPM, trainingMax);
+          trainingMaxInput.value = String(trainingMax);
+          resetTrainingProgress();
           saveSettings();
         });
         volume.addEventListener('input', (event) => {
